@@ -1,0 +1,23 @@
+✅ Opción 1: Cambiar la política de ejecución (recomendado para desarrolladores)
+Abre PowerShell como administrador:
+
+Busca “PowerShell” en el menú Inicio.
+Haz clic derecho → “Ejecutar como administrador”.
+Ejecuta este comando para permitir scripts locales:
+
+	Set-ExecutionPolicy RemoteSigned
+
+Te pedirá confirmación. Escribe:
+
+	S (Es la abreviación de "Sí" en español)
+
+------------------------------------------------------------------------------
+
+¿Y si quiero volver atrás?
+Si algún día quieres deshacer el cambio de seguridad:
+
+Busca “PowerShell” en el menú Inicio.
+Haz clic derecho → “Ejecutar como administrador”.
+Ejecuta este comando para permitir scripts locales:
+
+	Set-ExecutionPolicy Restricted

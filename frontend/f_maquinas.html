@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestión de Máquinas</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 20px auto; }
+    .tabs { display: flex; margin-bottom: 10px; }
+    .tab {
+      padding: 10px 20px; background: #eee; border: 1px solid #ccc;
+      border-bottom: none; margin-right: 5px; cursor: pointer;
+    }
+    .tab.active { background: white; font-weight: bold; }
+    .tab-content { border: 1px solid #ccc; padding: 20px; background: white; }
+    label { display: block; margin-bottom: 8px; }
+    input { width: 100%; padding: 6px; margin-top: 2px; }
+    button { margin-top: 10px; padding: 8px 12px; }
+    #mensaje { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h1>Gestión de Máquinas</h1>
+
+<div class="tabs">
+  <div class="tab active" data-tab="añadir">Añadir</div>
+  <div class="tab" data-tab="modificar">Modificar</div>
+  <div class="tab" data-tab="eliminar">Eliminar</div>
+</div>
+
+<div class="tab-content" id="añadir">
+  <form id="formAñadir">
+    <label>Empresa: <input name="empresa" required /></label>
+    <label>Tipo: <input name="tipo" required /></label>
+    <label>Descripción: <input name="descripcion" /></label>
+    <button type="submit">Añadir Máquina</button>
+  </form>
+</div>
+
+<div class="tab-content" id="modificar" style="display:none;">
+  <form id="formModificar">
+    <label>Empresa: <input name="empresa" required /></label>
+    <label>Tipo actual: <input name="tipo" required /></label>
+    <label>Nueva descripción: <input name="descripcion" /></label>
+    <button type="submit">Modificar Máquina</button>
+  </form>
+</div>
+
+<div class="tab-content" id="eliminar" style="display:none;">
+  <form id="formEliminar">
+    <label>Empresa: <input name="empresa" required /></label>
+    <label>Tipo: <input name="tipo" required /></label>
+    <button type="submit">Eliminar Máquina</button>
+  </form>
+</div>
+
+<div id="mensaje"></div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const contents = document.querySelectorAll('.tab-content');
+  const mensaje = document.getElementById('mensaje');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      contents.forEach(c => c.style.display = 'none');
+      document.getElementById(tab.dataset.tab).style.display = 'block';
+      mensaje.textContent = '';
+    });
+  });
+
+  function getFormData(form) {
+    const formData = new FormData(form);
+    const data = {};
+    formData.forEach((value, key) => {
+      data[key] = value;
+    });
+    return data;
+  }
+
+  document.getElementById('formAñadir').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = getFormData(e.target);
+    const res = await fetch("http://127.0.0.1:8000/maquina", {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    mensaje.textContent = res.ok ? "Máquina añadida" : "Error al añadir máquina";
+    e.target.reset();
+  });
+
+  document.getElementById('formModificar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = getFormData(e.target);
+    const res = await fetch("http://127.0.0.1:8000/maquina", {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    mensaje.textContent = res.ok ? "Máquina modificada" : "Error al modificar máquina";
+    e.target.reset();
+  });
+
+  document.getElementById('formEliminar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = getFormData(e.target);
+    const res = await fetch("http://127.0.0.1:8000/maquina", {
+      method: 'DELETE',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    mensaje.textContent = res.ok ? "Máquina eliminada" : "Error al eliminar máquina";
+    e.target.reset();
+  });
+</script>
+
+</body>
+</html>

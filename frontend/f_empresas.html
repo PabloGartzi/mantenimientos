@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestión de Empresas</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 20px auto; }
+    .tabs { display: flex; margin-bottom: 10px; }
+    .tab {
+      padding: 10px 20px; background: #eee; border: 1px solid #ccc;
+      border-bottom: none; margin-right: 5px; cursor: pointer;
+    }
+    .tab.active { background: white; font-weight: bold; }
+    .tab-content { border: 1px solid #ccc; padding: 20px; background: white; }
+    label { display: block; margin-bottom: 8px; }
+    input { width: 100%; padding: 6px; margin-top: 2px; }
+    button { margin-top: 10px; padding: 8px 12px; }
+    #mensaje { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h1>Gestión de Empresas</h1>
+
+<div class="tabs">
+  <div class="tab active" data-tab="añadir">Añadir</div>
+  <div class="tab" data-tab="modificar">Modificar</div>
+  <div class="tab" data-tab="eliminar">Eliminar</div>
+</div>
+
+<div class="tab-content" id="añadir">
+  <form id="formAñadir">
+    <label>Nombre: <input name="nombre" required /></label>
+    <label>Dirección: <input name="direccion" /></label>
+    <label>Teléfono: <input name="telefono" /></label>
+    <label>Email: <input name="email" /></label>
+    <label>Latitud: <input name="latitud" type="number" step="any" /></label>
+    <label>Longitud: <input name="longitud" type="number" step="any" /></label>
+    <label>Tiene deudas: <input type="checkbox" name="tiene_deudas" value="true" /></label>
+    <button type="submit">Añadir Empresa</button>
+  </form>
+</div>
+
+<div class="tab-content" id="modificar" style="display:none;">
+  <form id="formModificar">
+    <label>Nombre actual: <input name="nombre" required /></label>
+    <label>Nueva dirección: <input name="direccion" /></label>
+    <label>Nuevo teléfono: <input name="telefono" /></label>
+    <label>Nuevo email: <input name="email" /></label>
+    <label>Nueva latitud: <input name="latitud" type="number" step="any" /></label>
+    <label>Nueva longitud: <input name="longitud" type="number" step="any" /></label>
+    <label>Tiene deudas: <input type="checkbox" name="tiene_deudas" value="true" /></label>
+    <button type="submit">Modificar Empresa</button>
+  </form>
+</div>
+
+<div class="tab-content" id="eliminar" style="display:none;">
+  <form id="formEliminar">
+    <label>Nombre: <input name="nombre" required /></label>
+    <button type="submit">Eliminar Empresa</button>
+  </form>
+</div>
+
+<div id="mensaje"></div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const contents = document.querySelectorAll('.tab-content');
+  const mensaje = document.getElementById('mensaje');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      contents.forEach(c => c.style.display = 'none');
+      document.getElementById(tab.dataset.tab).style.display = 'block';
+      mensaje.textContent = '';
+    });
+  });
+
+  function getFormData(form) {
+    const formData = new FormData(form);
+    const data = {};
+    formData.forEach((value, key) => {
+      data[key] = value === "on" ? true : value;
+    });
+    return data;
+  }
+
+  document.getElementById('formAñadir').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = getFormData(e.target);
+    const res = await fetch("http://127.0.0.1:8000/empresa", {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    mensaje.textContent = res.ok ? "Empresa añadida correctamente" : "Error al añadir";
+    e.target.reset();
+  });
+
+  document.getElementById('formModificar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = getFormData(e.target);
+    const nombre = data.nombre;
+    delete data.nombre;
+    const res = await fetch(`http://127.0.0.1:8000/empresa/${nombre}`, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    mensaje.textContent = res.ok ? "Empresa modificada correctamente" : "Error al modificar";
+    e.target.reset();
+  });
+
+  document.getElementById('formEliminar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nombre = new FormData(e.target).get("nombre");
+    const res = await fetch(`http://127.0.0.1:8000/empresa/${nombre}`, {
+      method: 'DELETE'
+    });
+    mensaje.textContent = res.ok ? "Empresa eliminada correctamente" : "Error al eliminar";
+    e.target.reset();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa de Mantenimientos</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    #map {
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([42.8467, -2.6716], 9); // Vitoria-Gasteiz
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    async function cargarMantenimientos() {
+      try {
+        const res = await fetch("http://127.0.0.1:8000/mantenimientos");
+        const datos = await res.json();
+
+        console.log("Datos recibidos:", datos); // 👀 Revisa en consola
+
+        datos.forEach((mantenimiento) => {
+          const empresa = mantenimiento.empresa;
+          if (empresa.latitud && empresa.longitud) {
+            const color = empresa.tiene_deudas ? 'red' : 'green';
+
+            const marker = L.circleMarker([empresa.latitud, empresa.longitud], {
+              color: color,
+              radius: 8,
+              fillOpacity: 0.8
+            });
+
+            marker.bindPopup(`
+              <strong>${empresa.nombre}</strong><br>
+              Dirección: ${empresa.direccion}<br>
+              Máquina: ${mantenimiento.maquina.tipo}<br>
+              Frecuencia: ${mantenimiento.frecuencia}<br>
+              Fecha: ${mantenimiento.fecha_programada}<br>
+              ${empresa.tiene_deudas ? "<b style='color:red;'>TIENE DEUDAS</b>" : ""}
+            `);
+
+            marker.addTo(map);
+          }
+        });
+      } catch (error) {
+        console.error("Error al cargar mantenimientos:", error);
+      }
+    }
+
+    cargarMantenimientos();
+  </script>
+</body>
+</html>

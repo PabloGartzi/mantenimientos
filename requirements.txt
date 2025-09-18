@@ -1,0 +1,4 @@
+sqlite3
+fastapi
+uvicorn
+pandas
